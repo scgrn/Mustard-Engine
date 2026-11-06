@@ -70,7 +70,13 @@ f32 inline toDegrees(f32 val) {
 }
 
 f32 inline normalizeAngle(f32 angle) {
-    return static_cast<f32>(std::fmod(static_cast<f64>(angle) + M_PI, 2.0 * M_PI) - M_PI);
+    f64 result = std::fmod(static_cast<f64>(angle) + M_PI, 2.0 * M_PI);
+
+    if (result < 0.0) {
+        result += 2.0 * M_PI;
+    }
+
+    return static_cast<f32>(result - M_PI);
 }
 
 //  round up to next highest power of 2
