@@ -43,7 +43,7 @@ class Sound : public Asset {
         void load(std::string const& filename);
         void release();
         
-        void play(f32 volume = 1.0f, f32 pan = 0.0f, b8 loop = false);
+        void play(f32 volume = 1.0f, f32 pan = 0.0f, b8 loop = false, f32 pitchVariance = 0.0f);
         void stop();
         b8 isPlaying();
         
@@ -86,7 +86,7 @@ class Audio : public SubSystem {
         void update();
         
         //    queues a sound effect if it hasn't already been played this frame
-        void play(Sound *sound, f32 volume, f32 pan, b8 loop);
+        void play(Sound *sound, f32 volume = 1.0f, f32 pan = 0.0f, b8 loop = false, f32 pitchVariance = 0.0f);
         
         void pauseAll();
         void resumeAll();
@@ -105,6 +105,7 @@ class Audio : public SubSystem {
             f32 volume;
             f32 pan;
             b8 loop;
+            f32 pitchVariance;
         };
         
         std::vector<QueuedSound> soundQueue;

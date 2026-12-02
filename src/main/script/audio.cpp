@@ -73,6 +73,7 @@ static int luaLoadSound(lua_State* luaVM) {
 // @param volume (default 1.0) volume [0..1]
 // @param pan (default 0.0) pan [-1..1]
 // @param loop (default false) whether to loop
+// @param pitchVariance (default 0.0) pitch variance [0..1]
 // @function AB.audio.playSound
 static int luaPlaySound(lua_State* luaVM) {
     int index = (int)lua_tonumber(luaVM, 1);
@@ -80,6 +81,7 @@ static int luaPlaySound(lua_State* luaVM) {
     float volume = 1.0f;
     float pan = 0.0f;
     bool loop = false;
+    float pitchVariance = 0.0f;
 
     if (lua_gettop(luaVM) >= 2) {
         volume = (float)lua_tonumber(luaVM, 2);
@@ -90,7 +92,10 @@ static int luaPlaySound(lua_State* luaVM) {
     if (lua_gettop(luaVM) >= 4) {
         loop = (bool)lua_toboolean(luaVM, 4);
     }
-    audio.play(sounds.get(index), volume, pan, loop);
+    if (lua_gettop(luaVM) >= 5) {
+        pitchVariance = (float)lua_tonumber(luaVM, 5);
+    }
+    audio.play(sounds.get(index), volume, pan, loop, pitchVariance);
     
     return 0;
 }

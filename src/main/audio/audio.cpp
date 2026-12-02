@@ -30,6 +30,7 @@ freely, subject to the following restrictions:
 #include "../../vendor/miniaudio/extras/decoders/libvorbis/miniaudio_libvorbis.c"
 
 #include "../core/log.h"
+#include "../math/random.h"
 
 namespace AB {
 
@@ -82,11 +83,12 @@ void Sound::release() {
     }
 }
 
-void Sound::play(f32 volume, f32 pan, b8 loop) {
+void Sound::play(f32 volume, f32 pan, b8 loop, f32 pitchVariance) {
     ma_sound_set_volume(&sounds[currentInstance], volume * audio.soundVolume);
     ma_sound_set_pan(&sounds[currentInstance], pan);
     ma_sound_set_looping(&sounds[currentInstance], loop);
-    
+    ma_sound_set_pitch(&sounds[currentInstance], 1.0f + rndf(-pitchVariance, pitchVariance));    
+
     ma_sound_start(&sounds[currentInstance]);
     currentInstance = (currentInstance + 1) % INSTANCES;
 }
@@ -223,12 +225,12 @@ void Audio::shutdown() {
 
 void Audio::update() {
     for (auto& queuedSound : soundQueue) {
-        queuedSound.sound->play(queuedSound.volume, queuedSound.pan, queuedSound.loop);
+        queuedSound.sound->play(queuedSound.volume, queuedSound.pan, queuedSound.loop, queuedSound.pitchVariance);
     }
     soundQueue.clear();
 }
 
-void Audio::play(Sound *sound, f32 volume = 1.0f, f32 pan = 0.0f, b8 loop = false) {
+void Audio::play(Sound *sound, f32 volume, f32 pan, b8 loop, f32 pitchVariance) {
     b8 found = false;
     for (auto& queuedSound : soundQueue) {
         if (queuedSound.sound == sound) {
@@ -237,6 +239,7 @@ void Audio::play(Sound *sound, f32 volume = 1.0f, f32 pan = 0.0f, b8 loop = fals
             if (volume > queuedSound.volume) {
                 queuedSound.volume = volume;
                 queuedSound.pan = pan;
+                queuedSound.pitchVariance = pitchVariance;
             }
             
             break;
@@ -248,6 +251,7 @@ void Audio::play(Sound *sound, f32 volume = 1.0f, f32 pan = 0.0f, b8 loop = fals
         queuedSound.volume = volume;
         queuedSound.pan = pan;
         queuedSound.loop = loop;
+        queuedSound.pitchVariance = pitchVariance;
         
         soundQueue.push_back(queuedSound);
     }
