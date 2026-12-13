@@ -68,7 +68,8 @@ function buildDocs() {
 
     if command -v ldoc >/dev/null 2>&1; then
         echo "Building Lua API documentation..."
-        ldoc -o index -p "Mustard Engine" -d docs/luaAPI ./src/main/script/
+        rm -f docs/luaAPI/ldoc.css
+        ldoc -o index -p "Mustard Engine" -s docs -d docs/luaAPI ./src/main/script/
     else
         echo "Skipping Lua API documentation (ldoc not found)."
     fi
